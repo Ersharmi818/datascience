@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>House Price Prediction</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f4f7;
+        }
+        .container {
+            width: 600px;
+            margin: 30px auto;
+            background-color: #fff;
+            padding: 20px 40px;
+            border-radius: 10px;
+            box-shadow: 0 0 15px rgba(0,0,0,0.2);
+        }
+        h2 {
+            text-align: center;
+            color: #333;
+        }
+        .step {
+            display: none;
+        }
+        input[type=number], select {
+            width: 100%;
+            padding: 8px;
+            margin: 8px 0 15px 0;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+        button {
+            background-color: #28a745;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            margin: 10px 5px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #218838;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>House Price Prediction</h2>
+        <form method="POST" id="houseForm">
+
+            <!-- Step 1: General Info -->
+            <div class="step" id="step1">
+                <h3>General Info</h3>
+                <label>Number of Bedrooms:</label>
+                <input type="number" name="number of bedrooms" min="1" max="10" value="3" required>
+
+                <label>Number of Bathrooms:</label>
+                <input type="number" name="number of bathrooms" min="1" max="10" value="2" required>
+
+                <label>Living Area (sq.ft):</label>
+                <input type="number" name="living area" min="100" max="10000" value="1500" required>
+
+                <label>Lot Area (sq.ft):</label>
+                <input type="number" name="lot area" min="100" max="50000" value="5000" required>
+
+                <button type="button" onclick="nextStep(2)">Next</button>
+            </div>
+
+            <!-- Step 2: House Features -->
+            <div class="step" id="step2">
+                <h3>House Features</h3>
+                <label>Number of Floors:</label>
+                <select name="number of floors">
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                    <option value="4">4</option>
+                    <option value="5">5</option>
+                </select>
+
+                <label>Waterfront Present:</label>
+                <select name="waterfront present">
+                    <option value="Yes">Yes</option>
+                    <option value="No" selected>No</option>
+                </select>
+
+                <label>Number of Views:</label>
+                <select name="number of views">
+                    <option value="0">0</option>
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                    <option value="4">4</option>
+                </select>
+
+                <label>Condition of the House:</label>
+                <select name="condition of the house">
+                    <option value="1">1-Poor</option>
+                    <option value="2">2-Fair</option>
+                    <option value="3">3-Good</option>
+                    <option value="4">4-Very Good</option>
+                    <option value="5">5-Excellent</option>
+                </select>
+
+                <label>Grade of the House:</label>
+                <select name="grade of the house">
+                    <!-- 1 to 13 -->
+                    {% for i in range(1,14) %}
+                        <option value="{{i}}">{{i}}</option>
+                    {% endfor %}
+                </select>
+
+                <label>Area of House (excluding basement):</label>
+                <input type="number" name="Area of the house(excluding basement)" min="100" max="10000" value="1500">
+
+                <label>Area of Basement:</label>
+                <input type="number" name="Area of the basement" min="0" max="5000" value="0">
+
+                <button type="button" onclick="nextStep(1)">Previous</button>
+                <button type="button" onclick="nextStep(3)">Next</button>
+            </div>
+
+            <!-- Step 3: Year & Renovation Info -->
+            <div class="step" id="step3">
+                <h3>Year & Renovation Info</h3>
+                <label>Built Year:</label>
+                <input type="number" name="Built Year" min="1900" max="2025" value="2000">
+
+                <label>Renovation Year:</label>
+                <input type="number" name="Renovation Year" min="1900" max="2025" value="0">
+
+                <button type="button" onclick="nextStep(2)">Previous</button>
+                <button type="button" onclick="nextStep(4)">Next</button>
+            </div>
+
+            <!-- Step 4: Location Info -->
+            <div class="step" id="step4">
+                <h3>Location Info</h3>
+                <label>Postal Code:</label>
+                <input type="number" name="Postal Code" min="10000" max="999999" value="100001">
+
+                <label>Latitude:</label>
+                <input type="number" name="Lattitude" step="0.000001" value="0.0">
+
+                <label>Longitude:</label>
+                <input type="number" name="Longitude" step="0.000001" value="0.0">
+
+                <label>Living Area after Renovation:</label>
+                <input type="number" name="living_area_renov" min="0" value="0">
+
+                <label>Lot Area after Renovation:</label>
+                <input type="number" name="lot_area_renov" min="0" value="0">
+
+                <label>Number of Schools Nearby:</label>
+                <select name="Number of schools nearby">
+                    {% for i in range(0,11) %}
+                        <option value="{{i}}">{{i}}</option>
+                    {% endfor %}
+                </select>
+
+                <label>Distance from the Airport:</label>
+                <select name="Distance from the airport">
+                    <option value="0-5 km">0-5 km</option>
+                    <option value="5-10 km">5-10 km</option>
+                    <option value="10-20 km">10-20 km</option>
+                    <option value="20+ km">20+ km</option>
+                </select>
+
+                <button type="button" onclick="nextStep(3)">Previous</button>
+                <button type="submit">Predict Price</button>
+            </div>
+
+        </form>
+    </div>
+
+    <script>
+        function nextStep(step) {
+            document.querySelectorAll('.step').forEach(s => s.style.display='none');
+            document.getElementById('step'+step).style.display='block';
+        }
+        // Show first step by default
+        nextStep(1);
+    </script>
+</body>
+</html>
